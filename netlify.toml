@@ -1,11 +1,8 @@
-# Netlify serves only the static frontend (static/index.html).
-# The build writes a proxy rule from the API_URL environment variable (set it in
-# Netlify: Site configuration > Environment variables), so /api/* calls are
-# forwarded to the FastAPI backend on Render. One origin for the browser,
-# so no CORS setup is needed.
-#
-# API_URL example: https://your-service.onrender.com   (no trailing slash)
-
 [build]
   publish = "static"
-  command = "test -n \"$API_URL\" || (echo 'ERROR: set the API_URL environment variable in Netlify' && exit 1); echo \"/api/*  ${API_URL%/}/api/:splat  200!\" > static/_redirects"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://tcules-action-tracker.onrender.com"
+  status = 200
+  force = true
