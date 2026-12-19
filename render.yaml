@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: tcules-action-tracker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO
+        value: "1"
+      - key: DB_PATH
+        value: /tmp/tracker.db
+      # Optional: enables the "Extract with Gemini" button
+      - key: GEMINI_API_KEY
+        sync: false

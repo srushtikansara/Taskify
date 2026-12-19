@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tcules · Meeting Action Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--ink:#0f1f2e;--mute:#64748b;--line:#e2e8f0;--brand:#0f766e;--brand2:#14b8a6;--navy:#0b1f33;--navy2:#12304d;--todo:#64748b;--prog:#d97706;--done:#059669;--bad:#dc2626;--r:14px}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0b1f33,#12304d 55%,#0f766e)}
+.auth .box{width:380px;background:#fff;border-radius:20px;padding:32px;box-shadow:0 20px 60px #0f766e22}
+.logo{font-weight:700;font-size:20px;display:flex;gap:8px;align-items:center}.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:inline-grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:16px}.logo small{display:block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#9fb3c8;margin-top:1px}aside .logo{color:#fff}.auth .logo{color:var(--navy)}.auth .logo small{color:var(--mute)}
+.auth h2{margin:18px 0 4px}.auth p{color:var(--mute);margin:0 0 18px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #0f766e22}
+.btn{border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.08)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#fff;color:var(--bad);border:1px solid #fecaca}.btn.sm{padding:6px 10px;font-size:12px}.btn.full{width:100%;margin-top:16px}
+.link{color:var(--brand);cursor:pointer;font-weight:600}.hint{font-size:12px;color:var(--mute);margin-top:14px;text-align:center}
+.err{color:var(--bad);font-size:12px;margin-top:8px;min-height:16px}
+/* layout */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;border-right:0;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+nav{margin-top:24px;display:flex;flex-direction:column;gap:4px;flex:1}
+nav a{padding:10px 12px;border-radius:10px;color:#9fb3c8;font-weight:500;cursor:pointer;display:flex;gap:10px;align-items:center}
+nav a:hover{background:#ffffff14;color:#fff}nav a.on{background:#ffffff1f;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--brand2)}
+.me{border-top:1px solid #ffffff22;padding-top:14px;display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av.sm{width:22px;height:22px;font-size:10px}.me small{color:#9fb3c8;display:block}
+main{padding:28px 34px;max-width:1280px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:24px}.sub{color:var(--mute);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat b{font-size:28px;display:block;margin-top:4px}.stat span{color:var(--mute);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.bar{height:8px;background:#e9eef3;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--done))}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+.wl{display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;margin:10px 0}
+.seg{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#e9eef3}.seg i{display:block}
+/* board */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tools input{width:220px}.tools select{width:auto}
+.chk{display:flex;align-items:center;gap:6px;font-weight:500;cursor:pointer}.chk input{width:auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.col{background:#e9eef3;border-radius:var(--r);padding:12px;min-height:300px;transition:.15s}.col.over{background:#d5efeb;outline:2px dashed var(--brand)}
+.col h3{margin:2px 4px 12px;display:flex;align-items:center;gap:8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.dot{width:9px;height:9px;border-radius:50%}.cnt{background:#fff;border-radius:99px;padding:1px 8px;font-size:12px;color:var(--mute)}
+.task{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--line);cursor:grab;box-shadow:0 1px 2px #0000000a;transition:.15s}
+.task:hover{box-shadow:0 6px 18px #0f766e26;transform:translateY(-1px)}.task.dragging{opacity:.4}.task.ro{cursor:default}
+.task .t{font-weight:600;margin-bottom:8px}.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.pill{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#eef2f6;color:var(--mute)}
+.pill.high{background:#fee2e2;color:#b91c1c}.pill.medium{background:#fef3c7;color:#92400e}.pill.low{background:#e0f2fe;color:#075985}
+.pill.od{background:#fee2e2;color:#b91c1c}.pill.src{background:#e6f4f2;color:var(--brand)}
+.empty{color:var(--mute);text-align:center;padding:26px 8px;font-size:13px}
+.who{display:flex;gap:6px;align-items:center;margin-left:auto}
+/* meetings */
+.mt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}.mt:last-child{border:0}
+.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tbl th{font-size:11px;color:var(--mute);text-transform:uppercase}
+.tbl input,.tbl select{padding:6px 8px}.tbl td:first-child{min-width:190px}
+.split{display:grid;grid-template-columns:1fr 1.5fr;gap:16px}textarea{min-height:300px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+/* activity */
+.feed .it{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.feed .it:last-child{border:0}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#e6f4f2;flex:none}
+.time{color:var(--mute);font-size:12px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:#0b1f3399;display:grid;place-items:center;z-index:20;padding:20px}.modal .card{width:560px;max-width:100%;max-height:92vh;overflow:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0b1f33;color:#fff;padding:10px 18px;border-radius:10px;z-index:50;opacity:0;transition:.25s;pointer-events:none}#toast.on{opacity:1}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;overflow:auto}.grid4{grid-template-columns:1fr 1fr}.board,.two,.split{grid-template-columns:1fr}main{padding:18px}}
+</style></head><body>
+
+<!-- AUTH -->
+<div id="auth" class="auth hide"><div class="box">
+  <div class="logo"><i>T</i><span>Tcules<small>Meeting Actions</small></span></div>
+  <h2 id="atitle">Welcome back</h2><p>Turn meeting notes into owned, trackable tasks.</p>
+  <div id="nameWrap" class="hide"><label>Full name</label><input id="aname" placeholder="Priya Sharma"></div>
+  <label>Email</label><input id="aemail" type="email" placeholder="you@company.com">
+  <label>Password</label><input id="apass" type="password" placeholder="••••••••">
+  <div class="err" id="aerr"></div>
+  <button class="btn full" id="abtn">Sign in</button>
+  <button class="btn ghost full" id="demoBtn" style="margin-top:8px">Try demo (admin account)</button>
+  <div class="hint"><span id="aswitchText">New here?</span> <span class="link" id="aswitch">Create an account</span></div>
+  <div class="hint">Demo logins: admin@tcules.com · priya@tcules.com — password <b>demo1234</b></div>
+</div></div>
+
+<!-- APP -->
+<div id="app" class="app hide">
+  <aside>
+    <div class="logo"><i>T</i><span>Tcules<small>Meeting Actions</small></span></div>
+    <nav id="nav">
+      <a data-v="dash">📊 Dashboard</a><a data-v="board">🗂️ Task Board</a>
+      <a data-v="meet">📝 Meetings</a><a data-v="new">✨ New Meeting</a><a data-v="act">🕘 Activity</a>
+    </nav>
+    <div class="me"><div class="av" id="meAv"></div><div style="flex:1;min-width:0"><b id="meName"></b><small id="meRole"></small></div><span class="link" id="logout" title="Sign out">⏻</span></div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div id="modal" class="modal hide"></div><div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOKEN=localStorage.getItem('tcules_token'),ME=null,USERS=[],VIEW='dash',F={mine:false,q:'',owner:'',priority:''},DRAFT=null;
+const ST=[['todo','To Do','var(--todo)'],['in_progress','In Progress','var(--prog)'],['done','Completed','var(--done)']];
+const ACT={meeting_created:['📝','created meeting'],task_created:['➕','added task'],task_extracted:['🤖','extracted task'],task_updated:['✏️','updated'],status_changed:['🔁','moved'],task_deleted:['🗑️','deleted task'],meeting_deleted:['🗑️','deleted meeting'],user_registered:['👋','joined'],role_changed:['🛡️','changed role']};
+
+async function api(path,opt={}){
+  const r=await fetch('/api'+path,{...opt,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+  if(r.status===401&&TOKEN&&!path.startsWith('/auth')){logout();throw new Error('Session expired')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:(d.detail?.[0]?.msg||'Something went wrong'));
+  return d;
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+const ini=n=>(n||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const fmtD=d=>d?new Date(d+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'No date';
+const ago=s=>{const d=(Date.now()-new Date(s.replace(' ','T')+'Z'))/1000;return d<60?'just now':d<3600?Math.floor(d/60)+'m ago':d<86400?Math.floor(d/3600)+'h ago':Math.floor(d/86400)+'d ago'};
+
+/* ---------- auth ---------- */
+let reg=false;
+function authMode(r){reg=r;$('#nameWrap').classList.toggle('hide',!r);$('#atitle').textContent=r?'Create your account':'Welcome back';$('#abtn').textContent=r?'Create account':'Sign in';$('#aswitchText').textContent=r?'Already have an account?':'New here?';$('#aswitch').textContent=r?'Sign in':'Create an account';$('#aerr').textContent=''}
+$('#aswitch').onclick=()=>authMode(!reg);
+async function doAuth(email,password){
+  try{const body=reg?{email,password,name:$('#aname').value}:{email,password};
+    const d=await api(reg?'/auth/register':'/auth/login',{method:'POST',body});TOKEN=d.token;localStorage.setItem('tcules_token',TOKEN);boot()}
+  catch(e){$('#aerr').textContent=e.message}}
+$('#abtn').onclick=()=>doAuth($('#aemail').value,$('#apass').value);
+$('#demoBtn').onclick=()=>{reg=false;doAuth('admin@tcules.com','demo1234')};
+$('#apass').onkeydown=e=>e.key==='Enter'&&$('#abtn').click();
+function logout(){TOKEN=null;localStorage.removeItem('tcules_token');$('#app').classList.add('hide');$('#auth').classList.remove('hide')}
+$('#logout').onclick=logout;
+$('#nav').onclick=e=>{const v=e.target.closest('a')?.dataset.v;if(v)go(v)};
+
+async function boot(){
+  if(!TOKEN){$('#auth').classList.remove('hide');return}
+  try{ME=await api('/me');USERS=await api('/users')}catch{return logout()}
+  $('#auth').classList.add('hide');$('#app').classList.remove('hide');
+  $('#meAv').textContent=ini(ME.name);$('#meName').textContent=ME.name;$('#meRole').textContent=ME.role==='admin'?'Admin · full access':'Member';
+  go(VIEW);
+}
+function go(v){VIEW=v;document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  ({dash:dash,board:board,meet:meetings,new:newMeeting,act:activity})[v]().catch(e=>toast(e.message))}
+
+/* ---------- dashboard ---------- */
+async function dash(){
+  const [s,tasks]=await Promise.all([api('/stats'),api('/tasks?mine=true')]);
+  const open=tasks.filter(t=>t.status!=='done').slice(0,6);
+  $('#view').innerHTML=`<div class="top"><div><h1>Hi ${esc(ME.name.split(' ')[0])} 👋</h1><div class="sub">Here's where your team's meeting decisions stand.</div></div>
+   <button class="btn" onclick="go('new')">✨ Process meeting notes</button></div>
+  <div class="grid4">
+   <div class="card stat"><span>Open tasks</span><b>${s.todo+s.in_progress}</b></div>
+   <div class="card stat"><span>Overdue</span><b style="color:${s.overdue?'var(--bad)':'inherit'}">${s.overdue}</b></div>
+   <div class="card stat"><span>Assigned to me</span><b>${s.mine_open}</b></div>
+   <div class="card stat"><span>Completion</span><b>${s.completion}%</b><div class="bar"><i style="width:${s.completion}%"></i></div></div></div>
+  <div class="two">
+   <div class="card"><b>Team workload</b><div class="sub" style="margin-bottom:6px">Open vs completed by owner</div>
+    ${s.workload.map(w=>{const t=(w.todo+w.in_progress+w.done)||1;return `<div class="wl"><span>${esc(w.owner)}</span>
+     <div class="seg"><i style="width:${w.done/t*100}%;background:var(--done)"></i><i style="width:${w.in_progress/t*100}%;background:var(--prog)"></i><i style="width:${w.todo/t*100}%;background:var(--todo)"></i></div><b>${t}</b></div>`}).join('')}
+    <div class="meta" style="margin-top:10px"><span><span class="dot" style="background:var(--done);display:inline-block"></span> Done</span><span><span class="dot" style="background:var(--prog);display:inline-block"></span> In progress</span><span><span class="dot" style="background:var(--todo);display:inline-block"></span> To do</span></div></div>
+   <div class="card"><b>My next actions</b>${open.length?open.map(t=>`<div class="mt" style="cursor:pointer" onclick="openTask(${t.id})"><div><div style="font-weight:600">${esc(t.title)}</div><div class="meta">${esc(t.meeting_title||'')}</div></div>
+     <span class="pill ${t.overdue?'od':''}">${t.overdue?'Overdue · ':''}${fmtD(t.deadline)}</span></div>`).join(''):'<div class="empty">Nothing assigned to you 🎉</div>'}</div></div>`;
+}
+
+/* ---------- board ---------- */
+async function board(){
+  const qs=new URLSearchParams();if(F.mine)qs.set('mine','true');if(F.q)qs.set('q',F.q);if(F.owner)qs.set('owner_id',F.owner);if(F.priority)qs.set('priority',F.priority);
+  const tasks=await api('/tasks?'+qs);
+  const keep=document.activeElement?.id==='fq';
+  $('#view').innerHTML=`<div class="top"><div><h1>Task Board</h1><div class="sub">Drag cards between columns to update status${ME.role==='admin'?'':' · you can move tasks you own'}</div></div>
+   <div class="tools"><input id="fq" placeholder="Search tasks or owners…" value="${esc(F.q)}">
+    <select id="fo"><option value="">All owners</option>${USERS.map(u=>`<option value="${u.id}" ${F.owner==u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
+    <select id="fp"><option value="">Any priority</option>${['high','medium','low'].map(p=>`<option ${F.priority===p?'selected':''}>${p}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" id="fm" ${F.mine?'checked':''}>My tasks</label></div></div>
+   <div class="board">${ST.map(([k,l,c])=>{const L=tasks.filter(t=>t.status===k);return `<div class="col" data-s="${k}"><h3><span class="dot" style="background:${c}"></span>${l}<span class="cnt">${L.length}</span></h3>
+     ${L.map(card).join('')||'<div class="empty">No tasks here</div>'}</div>`}).join('')}</div>`;
+  $('#fq').oninput=debounce(e=>{F.q=e.target.value;board()},300);if(keep){const q=$('#fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  $('#fo').onchange=e=>{F.owner=e.target.value;board()};$('#fp').onchange=e=>{F.priority=e.target.value;board()};$('#fm').onchange=e=>{F.mine=e.target.checked;board()};
+  document.querySelectorAll('.task').forEach(el=>{el.onclick=()=>openTask(+el.dataset.id);
+    el.ondragstart=e=>{e.dataTransfer.setData('id',el.dataset.id);el.classList.add('dragging')};el.ondragend=()=>el.classList.remove('dragging')});
+  document.querySelectorAll('.col').forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');
+    col.ondrop=async e=>{e.preventDefault();col.classList.remove('over');const id=e.dataTransfer.getData('id');
+      try{await api('/tasks/'+id,{method:'PATCH',body:{status:col.dataset.s}});toast('Status updated')}catch(er){toast('🔒 '+er.message)}board()}});
+}
+function card(t){const who=t.owner_display||t.owner_name;
+  return `<div class="task ${t.can_edit?'':'ro'}" draggable="${t.can_edit}" data-id="${t.id}"><div class="t">${esc(t.title)}</div>
+   <div class="meta"><span class="pill ${t.priority}">${t.priority}</span><span class="pill ${t.overdue?'od':''}">${t.overdue?'⚠ ':'📅 '}${fmtD(t.deadline)}</span>
+    ${t.meeting_title?`<span class="pill src" title="${esc(t.meeting_title)}">📝 ${esc(t.meeting_title.slice(0,18))}</span>`:''}
+    <span class="who">${who?`<span class="av sm">${ini(who)}</span>${esc(who.split(' ')[0])}`:'<i>Unassigned</i>'}</span></div></div>`}
+const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+
+async function openTask(id){
+  const [all,acts]=await Promise.all([api('/tasks'),api('/activity?task_id='+id)]);const t=all.find(x=>x.id===id);if(!t)return;const ro=!t.can_edit;
+  $('#modal').innerHTML=`<div class="card"><div class="top" style="margin-bottom:6px"><h2 style="margin:0">Task details</h2><span class="link" onclick="closeM()">✕</span></div>
+   ${ro?'<div class="pill" style="margin-bottom:8px">🔒 Read-only — only the owner, creator or an admin can edit</div>':''}
+   <label>Title</label><input id="mt" value="${esc(t.title)}" ${ro?'disabled':''}>
+   <label>Description / notes</label><textarea id="md" style="min-height:70px;font-family:inherit" ${ro?'disabled':''}>${esc(t.description)}</textarea>
+   <div class="row2"><div><label>Owner</label><select id="mo" ${ro?'disabled':''}><option value="">Unassigned</option>${USERS.map(u=>`<option value="${u.id}" ${t.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div>
+   <div><label>Deadline</label><input type="date" id="mdl" value="${t.deadline||''}" ${ro?'disabled':''}></div>
+   <div><label>Status</label><select id="ms" ${ro?'disabled':''}>${ST.map(([k,l])=>`<option value="${k}" ${t.status===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label>Priority</label><select id="mp" ${ro?'disabled':''}>${['low','medium','high'].map(p=>`<option ${t.priority===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+   ${t.source_text?`<label>Extracted from</label><div class="pill src" style="white-space:normal;display:block;padding:8px 10px;font-weight:500">“${esc(t.source_text)}”</div>`:''}
+   <label>History</label>${acts.map(a=>`<div class="meta" style="padding:3px 0">• <b>${esc(a.user_name||'System')}</b> ${esc(a.detail||a.action)} · ${ago(a.created_at)}</div>`).join('')||'<div class="meta">No history</div>'}
+   ${ro?'':`<div style="display:flex;gap:8px;margin-top:18px"><button class="btn" id="msave">Save changes</button><button class="btn danger" id="mdel">Delete</button></div>`}</div>`;
+  $('#modal').classList.remove('hide');$('#modal').onclick=e=>e.target.id==='modal'&&closeM();
+  if(!ro){$('#msave').onclick=async()=>{try{await api('/tasks/'+id,{method:'PATCH',body:{title:$('#mt').value,description:$('#md').value,owner_id:+$('#mo').value||null,owner_name:'',deadline:$('#mdl').value||null,status:$('#ms').value,priority:$('#mp').value}});closeM();toast('Task saved');go(VIEW)}catch(e){toast(e.message)}};
+    $('#mdel').onclick=async()=>{if(!confirm('Delete this task?'))return;await api('/tasks/'+id,{method:'DELETE'});closeM();toast('Task deleted');go(VIEW)}}
+}
+const closeM=()=>$('#modal').classList.add('hide');
+
+/* ---------- new meeting (extractor) ---------- */
+const SAMPLE=`Attendees: Aarav, Priya, Rahul, Meera
+Decision: launch the beta before the holidays.
+Action: Priya to finalise the onboarding flow by Friday
+Rahul will fix the payment webhook bug ASAP, due tomorrow
+Meera to prepare the customer demo deck by 2026-12-28
+- Aarav to confirm the vendor contract by end of week
+We also discussed hiring but nothing was decided.`;
+async function newMeeting(){
+  DRAFT=DRAFT||{title:'',date:new Date().toISOString().slice(0,10),notes:'',tasks:null,engine:''};
+  const d=DRAFT;
+  $('#view').innerHTML=`<div class="top"><div><h1>New Meeting</h1><div class="sub">Paste notes → extract tasks → review → save. Nothing is saved until you confirm.</div></div></div>
+  <div class="split"><div class="card"><label style="margin-top:0">Meeting title</label><input id="nt" value="${esc(d.title)}" placeholder="e.g. Weekly product sync">
+   <label>Date</label><input type="date" id="nd" value="${d.date}">
+   <label>Meeting notes</label><textarea id="nn" placeholder="Paste meeting notes here…">${esc(d.notes)}</textarea>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="nx">✨ Extract tasks</button><button class="btn ghost" id="nl" title="Uses Gemini when GEMINI_API_KEY is configured on the server">🤖 Extract with Gemini</button><button class="btn ghost" id="ns">Load sample</button></div></div>
+   <div class="card" id="prev">${d.tasks?preview():'<div class="empty">Extracted tasks will appear here for review.<br>Owners, deadlines and priorities are detected automatically.</div>'}</div></div>`;
+  const sync=()=>{d.title=$('#nt').value;d.date=$('#nd').value;d.notes=$('#nn').value};
+  $('#ns').onclick=()=>{$('#nn').value=SAMPLE;$('#nt').value=$('#nt').value||'Launch planning sync';sync()};
+  const run=async mode=>{sync();if(d.notes.trim().length<3)return toast('Paste some notes first');
+    try{const r=await api('/extract',{method:'POST',body:{notes:d.notes,mode}});d.tasks=r.tasks;d.engine=r.engine;if(mode==='llm'&&r.engine==='rules')toast('AI unavailable (no key or request failed) — used rule-based extractor');$('#prev').innerHTML=preview();bindPrev()}catch(e){toast(e.message)}};
+  $('#nx').onclick=()=>run('rules');$('#nl').onclick=()=>run('llm');if(d.tasks)bindPrev();
+}
+function preview(){const d=DRAFT;if(!d.tasks.length)return '<div class="empty">No action items detected. Try phrasing like “Priya to send the report by Friday”.</div>';
+  return `<div class="top" style="margin-bottom:8px"><b>${d.tasks.length} tasks found</b><span class="pill src">engine: ${d.engine}</span></div>
+  <table class="tbl"><tr><th>Task</th><th>Owner</th><th>Due</th><th>Priority</th><th></th></tr>
+  ${d.tasks.map((t,i)=>`<tr data-i="${i}"><td><input data-f="title" value="${esc(t.title)}"></td>
+   <td><select data-f="owner_id"><option value="">${t.owner_name&&!t.owner_id?esc(t.owner_name)+' (not a user)':'Unassigned'}</option>${USERS.map(u=>`<option value="${u.id}" ${t.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></td>
+   <td><input type="date" data-f="deadline" value="${t.deadline||''}"></td>
+   <td><select data-f="priority">${['low','medium','high'].map(p=>`<option ${t.priority===p?'selected':''}>${p}</option>`).join('')}</select></td>
+   <td><span class="link" data-rm="${i}">✕</span></td></tr>`).join('')}</table>
+  <button class="btn full" id="save">Save meeting &amp; create ${d.tasks.length} tasks</button>`}
+function bindPrev(){const d=DRAFT;document.querySelectorAll('#prev tr[data-i]').forEach(tr=>tr.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const t=d.tasks[tr.dataset.i],f=el.dataset.f;
+    if(f==='owner_id'){t.owner_id=+el.value||null;t.owner_name=t.owner_id?USERS.find(u=>u.id===t.owner_id).name:''}else t[f]=el.value||null}));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{d.tasks.splice(+b.dataset.rm,1);$('#prev').innerHTML=preview();bindPrev()});
+  $('#save')&&($('#save').onclick=async()=>{if(!d.title.trim())return toast('Add a meeting title first');
+    try{await api('/meetings',{method:'POST',body:{title:d.title,meeting_date:d.date,notes:d.notes,tasks:d.tasks}});DRAFT=null;toast('Meeting saved ✅');go('board')}catch(e){toast(e.message)}})}
+
+/* ---------- meetings list ---------- */
+async function meetings(){
+  const ms=await api('/meetings');
+  $('#view').innerHTML=`<div class="top"><div><h1>Meetings</h1><div class="sub">Every meeting and how much of it has turned into done work</div></div><button class="btn" onclick="go('new')">✨ New meeting</button></div>
+  <div class="card">${ms.map(m=>{const p=m.total?Math.round(100*m.done/m.total):0;return `<div class="mt"><div style="flex:1"><b>${esc(m.title)}</b><div class="meta">${fmtD(m.meeting_date)} · by ${esc(m.creator)} · ${m.total} tasks</div>
+    <div class="bar" style="max-width:320px"><i style="width:${p}%"></i></div></div><span class="pill">${p}% done</span>
+    <button class="btn ghost sm" onclick="viewMeeting(${m.id})">Details</button>
+    ${ME.role==='admin'||m.created_by===ME.id?`<button class="btn danger sm" onclick="delMeeting(${m.id})">Delete</button>`:''}</div>`}).join('')||'<div class="empty">No meetings yet</div>'}</div>`;
+}
+async function viewMeeting(id){
+  const [ms,ts]=await Promise.all([api('/meetings'),api('/tasks?meeting_id='+id)]);const m=ms.find(x=>x.id===id);
+  $('#modal').innerHTML=`<div class="card"><div class="top" style="margin-bottom:6px"><h2 style="margin:0">${esc(m.title)}</h2><span class="link" onclick="closeM()">✕</span></div>
+   <label>Original notes</label><pre style="white-space:pre-wrap;background:#f3f6f9;padding:12px;border-radius:10px;font-size:12px;max-height:200px;overflow:auto">${esc(m.notes)}</pre>
+   <label>Tasks (${ts.length})</label>${ts.map(t=>`<div class="mt" style="cursor:pointer" onclick="closeM();openTask(${t.id})"><span>${esc(t.title)}</span><span class="pill">${ST.find(s=>s[0]===t.status)[1]}</span></div>`).join('')}</div>`;
+  $('#modal').classList.remove('hide');$('#modal').onclick=e=>e.target.id==='modal'&&closeM();
+}
+async function delMeeting(id){if(!confirm('Delete this meeting and all its tasks?'))return;try{await api('/meetings/'+id,{method:'DELETE'});toast('Meeting deleted');meetings()}catch(e){toast(e.message)}}
+
+/* ---------- activity ---------- */
+async function activity(){
+  const a=await api('/activity?limit=60');
+  $('#view').innerHTML=`<div class="top"><div><h1>Activity</h1><div class="sub">Audit trail of every meeting and task change</div></div></div>
+  <div class="card feed">${a.map(x=>{const [i,v]=ACT[x.action]||['•',x.action];return `<div class="it"><div class="ic">${i}</div><div><b>${esc(x.user_name||'System')}</b> ${v} <span style="color:var(--mute)">${esc(x.detail)}</span><div class="time">${ago(x.created_at)}</div></div></div>`}).join('')}</div>`;
+}
+boot();
+</script></body></html>
