@@ -26,4 +26,4 @@ Demo logins (password `demo1234`): `admin@tcules.com` (admin), `priya@tcules.com
 3. Open the URL Render gives you. Docker works too: `docker build -t aft . && docker run -p 8000:8000 aft`.
 Free-tier disks are ephemeral: data resets on redeploy and demo data is re-seeded, which is fine for an assessment.
 
-See `DESIGN.md` for the system-design canvas answers.
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the architecture diagrams and [`DESIGN.md`](DESIGN.md) for the system-design canvas answers.
